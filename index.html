@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Controle de Refeições - Acampamento</title>
+<style>
+body { font-family: Arial; text-align:center; margin:20px;}
+button { padding:8px; margin:4px;}
+.card { border:1px solid #ccc; padding:10px; margin:10px;}
+</style>
+</head>
+<body>
+
+<h2>Cadastro</h2>
+
+<input type="text" id="nome" placeholder="Nome">
+<select id="tipo">
+<option>Participante</option>
+<option>Servo</option>
+</select>
+<button onclick="cadastrar()">Cadastrar</button>
+
+<h2>Lista</h2>
+<div id="lista"></div>
+
+<script>
+let pessoas = JSON.parse(localStorage.getItem("pessoas")) || {};
+
+function salvar(){
+localStorage.setItem("pessoas", JSON.stringify(pessoas));
+}
+
+function cadastrar(){
+const id = Date.now().toString();
+const nome = document.getElementById("nome").value;
+const tipo = document.getElementById("tipo").value;
+
+if(!nome){ alert("Digite o nome!"); return; }
+
+pessoas[id] = {
+nome:nome,
+tipo:tipo,
+cafe:false,
+almoco:false,
+janta:false
+};
+
+salvar();
+mostrar();
+document.getElementById("nome").value="";
+}
+
+function mostrar(){
+let html="";
+for(let id in pessoas){
+html+=`
+<div class="card">
+<b>${pessoas[id].nome}</b> (${pessoas[id].tipo})<br>
+☕ ${pessoas[id].cafe?"SIM":"NÃO"} |
+🍛 ${pessoas[id].almoco?"SIM":"NÃO"} |
+🍲 ${pessoas[id].janta?"SIM":"NÃO"}<br>
+<button onclick="marcar('${id}','cafe')">Café</button>
+<button onclick="marcar('${id}','almoco')">Almoço</button>
+<button onclick="marcar('${id}','janta')">Janta</button>
+</div>
+`;
+}
+document.getElementById("lista").innerHTML=html;
+}
+
+function marcar(id,refeicao){
+if(pessoas[id][refeicao]){
+alert("Refeição já registrada!");
+return;
+}
+pessoas[id][refeicao]=true;
+salvar();
+mostrar();
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
