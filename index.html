@@ -1,13 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta charset="UTF-8">
-<title>Controle de Refeições - Acampamento</title>
-<style>
-body { font-family: Arial; text-align:center; margin:20px;}
-button { padding:8px; margin:4px;}
-.card { border:1px solid #ccc; padding:10px; margin:10px;}
-</style>
+<title>Controle de Refeições</title>
 </head>
 <body>
 
@@ -24,62 +18,60 @@ button { padding:8px; margin:4px;}
 <div id="lista"></div>
 
 <script>
-let pessoas = JSON.parse(localStorage.getItem("pessoas")) || {};
 
-function salvar(){
-localStorage.setItem("pessoas", JSON.stringify(pessoas));
-}
+let pessoas = [];
+let contadorParticipante = 1;
+let contadorServo = 1;
 
-function cadastrar(){
-const id = Date.now().toString();
+function cadastrar() {
 const nome = document.getElementById("nome").value;
 const tipo = document.getElementById("tipo").value;
 
-if(!nome){ alert("Digite o nome!"); return; }
-
-pessoas[id] = {
-nome:nome,
-tipo:tipo,
-cafe:false,
-almoco:false,
-janta:false
-};
-
-salvar();
-mostrar();
-document.getElementById("nome").value="";
-}
-
-function mostrar(){
-let html="";
-for(let id in pessoas){
-html+=`
-<div class="card">
-<b>${pessoas[id].nome}</b> (${pessoas[id].tipo})<br>
-☕ ${pessoas[id].cafe?"SIM":"NÃO"} |
-🍛 ${pessoas[id].almoco?"SIM":"NÃO"} |
-🍲 ${pessoas[id].janta?"SIM":"NÃO"}<br>
-<button onclick="marcar('${id}','cafe')">Café</button>
-<button onclick="marcar('${id}','almoco')">Almoço</button>
-<button onclick="marcar('${id}','janta')">Janta</button>
-</div>
-`;
-}
-document.getElementById("lista").innerHTML=html;
-}
-
-function marcar(id,refeicao){
-if(pessoas[id][refeicao]){
-alert("Refeição já registrada!");
+if (!nome) {
+alert("Digite o nome");
 return;
 }
-pessoas[id][refeicao]=true;
-salvar();
-mostrar();
+
+let id;
+
+if (tipo === "Participante") {
+id = "P" + String(contadorParticipante).padStart(3, '0');
+contadorParticipante++;
+} else {
+id = "S" + String(contadorServo).padStart(3, '0');
+contadorServo++;
 }
 
-mostrar();
+const pessoa = {
+id: id,
+nome: nome,
+tipo: tipo,
+cafe: false,
+almoco: false,
+janta: false
+};
+
+pessoas.push(pessoa);
+atualizarLista();
+
+document.getElementById("nome").value = "";
+}
+
+function atualizarLista() {
+const lista = document.getElementById("lista");
+lista.innerHTML = "";
+
+pessoas.forEach(pessoa => {
+const item = document.createElement("div");
+item.innerHTML = `
+<strong>${pessoa.id}</strong> - ${pessoa.nome} (${pessoa.tipo})
+`;
+lista.appendChild(item);
+});
+}
+
 </script>
 
 </body>
 </html>
+
